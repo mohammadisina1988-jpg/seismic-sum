@@ -1,0 +1,158 @@
+{
+  "network": "studionet",
+  "revision": "a600f053ace05ec99fa3d57990053b614ac6795c",
+  "source_sha256": "6b3ad98acbdba5867ec52c24360bacf393608c9ec146704c9103acb09c5bd21f",
+  "source": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2025-01-01&endtime=2025-01-17&minmagnitude=5&eventtype=earthquake&orderby=time-asc&limit=500",
+  "start": "2025-01-01",
+  "transactions": [
+    {
+      "label": "deploy",
+      "sender": "0x8b033371681e3caC8F8b3Aa574dDe1F78F38A514",
+      "test_fee_deposit_wei": "25000000000002588",
+      "evm_hash": "0xb03deb830506b69394c6095527aabf2880a4f606147bb0da4488c7c2bf33d106",
+      "hash": "0xb03deb830506b69394c6095527aabf2880a4f606147bb0da4488c7c2bf33d106",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "agree": 5,
+      "votes": 5
+    },
+    {
+      "label": "seal-usgs-window",
+      "sender": "0x8eddff86d20DEA746C3edDcb624625Dd7FcBa8b1",
+      "test_fee_deposit_wei": "125000000000002588",
+      "evm_hash": "0xb32b20e34907f242c3c55484865a75e61cf6fd67f7134db7a4dc9afff2e14f25",
+      "hash": "0xb32b20e34907f242c3c55484865a75e61cf6fd67f7134db7a4dc9afff2e14f25",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "agree": 3,
+      "votes": 5,
+      "record": {
+        "count_source": "https://earthquake.usgs.gov/fdsnws/event/1/count?starttime=2025-01-01&endtime=2025-01-17&minmagnitude=5&eventtype=earthquake",
+        "counts": [
+          7,
+          8,
+          6,
+          3,
+          3,
+          5,
+          12,
+          5,
+          2,
+          3,
+          5,
+          2,
+          11,
+          7,
+          5,
+          1
+        ],
+        "daily_evidence_sha256": [
+          "2a0e3b4aac80ff55d3f91f9658632939bdb6d82f39263efc0eba5c94cb7d037f",
+          "d2853c55a045f24dd5dddfbf5f273a197495fd4ebb5a63015667c96e80111b88",
+          "d9369b36aea07a888d220624ac81400a0c812e26b1df5e89b8299c0f921a043c",
+          "41c3195322e76dc66d2c9475d543a6dd565706fdb487821b5b19215847acdb23",
+          "edad0f9a257c56622bd38d336e8217adee553d40d0572c3b3f274054b0ec55fd",
+          "859441eb87ddb0fd994e8cfc97e43a5d75c901a14b4a40336a7c908bb5bde979",
+          "235681035c227fc680d39c690ea68ee4511bc7d1d93da8c26e293079c5426eba",
+          "6ab6d0fe87e4d156d98cf7e649bd6b782eebd50639f4256293fb7e44c4584ffd",
+          "5208d1d52002f6271f7601fe41b80f783ee4df4a58cc009884e32c84c2ac0386",
+          "cebb13a2a99f7bc6426fc16c85e1da8ab50d116240c64f2ee02abc676aa06316",
+          "6ec47bc260dfd1bc924f23b4543a713de149ea48d20d404959ee99965b68b1f2",
+          "5a79bd087d352bfa3390e07762be5acec20d91f169cdd365db4a822550a30155",
+          "bb83e9270740ee21b74c4c37e424ad77073d4ad5b6a4a446d7be65ac452f3ea3",
+          "0967fc7a370617d1ae0bddd0a163d6810baa30b27837bb3e75b6e217726dc83b",
+          "3a4b89e543fcee9461ad437f19c44209ffdd927179bc48e90c5ae2f5ff809e21",
+          "287f26e0e44cb0d2fbe0223612e2e3420e99fa84164ee8f6fa674656d814428c"
+        ],
+        "end_exclusive": "2025-01-17",
+        "id": "2025-01-01:06934bbd8d92e674c7b94ef7e28dc98fdb5527c43b8012d23c1288db67e5fd48",
+        "root": "06934bbd8d92e674c7b94ef7e28dc98fdb5527c43b8012d23c1288db67e5fd48",
+        "source": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2025-01-01&endtime=2025-01-17&minmagnitude=5&eventtype=earthquake&orderby=time-asc&limit=500",
+        "start": "2025-01-01",
+        "total": 85
+      }
+    }
+  ],
+  "contract": "0xdC46288b09CBEB0217289A07C84400ACc25e2261",
+  "readback": {
+    "ranges": [
+      {
+        "claimed": 40,
+        "end": 12,
+        "first": 3,
+        "witness": [
+          [
+            "071d1ee20a28986ebe91968930049904164e0e2ed26176d6a883ffa0a15ce9f1",
+            15
+          ],
+          [
+            "001862fba6b03b1db43b410326359ba95ef1ec749fe5b3e433f4f967ae1369a7",
+            6
+          ],
+          [
+            "64de3aa19d2d09f00960dfb0f5f22168bc8c9c65dc062042ecd08dd1e103f3ad",
+            3
+          ],
+          [
+            "16e7fa28c63fef0ffc2b5c53096edd48a1ea4b27daf490ec0f94cf9e7449762b",
+            25
+          ],
+          [
+            "fe273ac5ed822852718331fa86cd05f4f21d93dfc4abef95a3ae909ceae69911",
+            12
+          ],
+          [
+            "68d7f019707183fee6f8c467dc1f453f73a21da91cbc886b5a2b4ae887dc1820",
+            24
+          ]
+        ]
+      },
+      {
+        "claimed": 5,
+        "end": 8,
+        "first": 7,
+        "witness": [
+          [
+            "cf8793a9c0330a4627d579a92f783df209b9012dbba3e5e59172ed54bd26b95a",
+            24
+          ],
+          [
+            "ea88960a25d51bb82c55ca57eb428542c79f9dc98c76650b5b244e3e6eb63287",
+            8
+          ],
+          [
+            "ac2d174ba5481b529fc4627ceda21f7356622459dfe3fcf66e7debf6fa66aff8",
+            12
+          ],
+          [
+            "252ec45fe7c2afe50fb4a85740c1d6d590aa196f0395a8724128f0a6890c7451",
+            5
+          ],
+          [
+            "0b05a80a30f3004fc13b5943ec8ef171c6ed8ee63b2959cb664f344e880f0882",
+            36
+          ]
+        ]
+      },
+      {
+        "claimed": 85,
+        "end": 16,
+        "first": 0,
+        "witness": [
+          [
+            "06934bbd8d92e674c7b94ef7e28dc98fdb5527c43b8012d23c1288db67e5fd48",
+            85
+          ]
+        ]
+      }
+    ],
+    "snapshot": {
+      "count_source": "https://earthquake.usgs.gov/fdsnws/event/1/count?starttime=2025-01-01&endtime=2025-01-17&minmagnitude=5&eventtype=earthquake",
+      "end_exclusive": "2025-01-17",
+      "root": "06934bbd8d92e674c7b94ef7e28dc98fdb5527c43b8012d23c1288db67e5fd48",
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2025-01-01&endtime=2025-01-17&minmagnitude=5&eventtype=earthquake&orderby=time-asc&limit=500",
+      "start": "2025-01-01",
+      "total": 85
+    }
+  }
+}
