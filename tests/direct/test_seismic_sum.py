@@ -11,6 +11,8 @@ DAY = 86_400_000
 START_MS = 1_735_689_600_000
 SOURCE = ("https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2025-01-01"
           "&endtime=2025-01-17&minmagnitude=5&eventtype=earthquake&orderby=time-asc&limit=500")
+COUNT_SOURCE = ("https://earthquake.usgs.gov/fdsnws/event/1/count?starttime=2025-01-01"
+                "&endtime=2025-01-17&minmagnitude=5&eventtype=earthquake")
 
 
 @pytest.fixture
@@ -26,8 +28,9 @@ def event(key, day, *, offset=0, mag=5.15):
 
 def provide(vm, events, count=None):
     vm.clear_mocks()
-    raw = {"type": "FeatureCollection", "metadata": {"count": len(events) if count is None else count}, "features": events}
+    raw = {"type": "FeatureCollection", "features": events}
     vm.mock_web(re.escape(SOURCE), {"status": 200, "body": json.dumps(raw).encode()})
+    vm.mock_web(re.escape(COUNT_SOURCE), {"status": 200, "body": str(len(events) if count is None else count).encode()})
 
 
 def frontier(sealed, first, end):
@@ -61,7 +64,7 @@ def test_seal_and_prove_all_ranges(direct_vm, contract, direct_bob):
     assert direct_vm.run_validator() is True
     assert sealed["end_exclusive"] == END and sealed["total"] == 4
     assert sealed["counts"] == [1, 0, 0, 2] + [0] * 11 + [1]
-    assert set(contract.get_snapshot(sealed["id"])) == {"start", "end_exclusive", "source", "root", "total"}
+    assert set(contract.get_snapshot(sealed["id"])) == {"start", "end_exclusive", "source", "count_source", "root", "total"}
     direct_vm.clear_mocks()
     for first in range(16):
         for end in range(first + 1, 17):

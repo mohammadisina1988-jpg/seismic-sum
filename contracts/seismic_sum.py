@@ -14,6 +14,7 @@ DAY_MS = 86_400_000
 LIMIT = 500
 EPOCH = date(1970, 1, 1)
 SOURCE = "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime={}&endtime={}&minmagnitude=5&eventtype=earthquake&orderby=time-asc&limit=500"
+COUNT_SOURCE = "https://earthquake.usgs.gov/fdsnws/event/1/count?starttime={}&endtime={}&minmagnitude=5&eventtype=earthquake"
 
 
 def _encode(value) -> str:
@@ -42,7 +43,7 @@ def _start(value: str) -> date:
     raise gl.vm.UserError("Expected an ISO UTC start date")
 
 
-def _catalog(source: str, start: int) -> list[list]:
+def _catalog(source: str, count_source: str, start: int) -> list[list]:
     response = gl.nondet.web.get(source)
     if response.status != 200 or len(response.body) > 786_432:
         raise gl.vm.UserError("USGS catalog unavailable")
@@ -53,8 +54,11 @@ def _catalog(source: str, start: int) -> list[list]:
         features = feed["features"]
         if feed["type"] != "FeatureCollection" or not isinstance(features, list) or len(features) >= LIMIT:
             raise ValueError("Invalid or potentially truncated catalog")
-        reported_count = feed["metadata"]["count"]
-        if type(reported_count) is not int or reported_count != len(features):
+        count_response = gl.nondet.web.get(count_source)
+        if count_response.status != 200 or len(count_response.body) > 32:
+            raise gl.vm.UserError("USGS catalog count unavailable")
+        reported_count = count_response.body.decode("ascii").strip()
+        if re.fullmatch(r"[0-9]{1,3}", reported_count) is None or int(reported_count) != len(features):
             raise ValueError("Catalog count mismatch")
         end = start + DAYS * DAY_MS
         for feature in features:
@@ -76,7 +80,7 @@ def _catalog(source: str, start: int) -> list[list]:
     return days
 
 
-def _snapshot(start: str, end: str, source: str, days: list[list]) -> dict:
+def _snapshot(start: str, end: str, source: str, count_source: str, days: list[list]) -> dict:
     counts = [len(events) for events in days]
     daily_hashes = [_hash(_encode(sorted(events)).encode("ascii")) for events in days]
     nodes = [(_hash(b"\x00" + bytes([index]) + count.to_bytes(4, "big") + digest), count)
@@ -84,7 +88,7 @@ def _snapshot(start: str, end: str, source: str, days: list[list]) -> dict:
     while len(nodes) > 1:
         nodes = [_merge(nodes[index], nodes[index + 1]) for index in range(0, len(nodes), 2)]
     root, total = nodes[0]
-    return {"id": start + ":" + root.hex(), "start": start, "end_exclusive": end, "source": source,
+    return {"id": start + ":" + root.hex(), "start": start, "end_exclusive": end, "source": source, "count_source": count_source,
             "root": root.hex(), "total": total, "counts": counts,
             "daily_evidence_sha256": [digest.hex() for digest in daily_hashes]}
 
@@ -103,10 +107,11 @@ class SeismicSum(gl.Contract):
             raise gl.vm.UserError("Expected sixteen completed UTC days")
         end = (first + timedelta(days=DAYS)).isoformat()
         source = SOURCE.format(start, end)
+        count_source = COUNT_SOURCE.format(start, end)
         start_ms = (first - EPOCH).days * DAY_MS
 
         def observe():
-            return _encode(_snapshot(start, end, source, _catalog(source, start_ms)))
+            return _encode(_snapshot(start, end, source, count_source, _catalog(source, count_source, start_ms)))
 
         def validate(leader):
             if not isinstance(leader, gl.vm.Return):
@@ -117,7 +122,7 @@ class SeismicSum(gl.Contract):
                 return False
 
         result = json.loads(gl.vm.run_nondet_unsafe(observe, validate))
-        metadata = {field: result[field] for field in ("start", "end_exclusive", "source", "root", "total")}
+        metadata = {field: result[field] for field in ("start", "end_exclusive", "source", "count_source", "root", "total")}
         self.snapshots[result["id"]] = _encode(metadata)
         return result
 

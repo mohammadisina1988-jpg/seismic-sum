@@ -17,6 +17,7 @@ const sourceHash = createHash("sha256").update(contractCode).digest("hex");
 const start = "2025-01-01";
 const end = "2025-01-17";
 const source = `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${start}&endtime=${end}&minmagnitude=5&eventtype=earthquake&orderby=time-asc&limit=500`;
+const count_source = `https://earthquake.usgs.gov/fdsnws/event/1/count?starttime=${start}&endtime=${end}&minmagnitude=5&eventtype=earthquake`;
 const txPlan = [
   { label: "deploy" },
   { label: "seal-usgs-window", method: "seal" },
@@ -65,13 +66,14 @@ function canonical(value) {
 }
 
 async function verifySnapshot() {
-  const catalog = await read(async () => {
-    const result = await fetch(source, { signal: AbortSignal.timeout(20_000) });
+  const [catalog, count] = await Promise.all([source, count_source].map((url, index) => read(async () => {
+    const result = await fetch(url, { signal: AbortSignal.timeout(20_000) });
     assert(result.ok, `USGS HTTP ${result.status}`);
-    return result.json();
-  });
+    return index === 0 ? result.json() : result.text();
+  })));
   assert.equal(catalog.type, "FeatureCollection");
-  assert.equal(catalog.features.length, catalog.metadata.count);
+  assert.match(count.trim(), /^\d{1,3}$/);
+  assert.equal(catalog.features.length, Number(count.trim()));
   assert(catalog.features.length < 500);
   const daily = Array.from({ length: 16 }, () => []);
   const startMs = Date.parse(start);
@@ -90,7 +92,7 @@ async function verifySnapshot() {
   const levels = treeFor(counts, daily_evidence_sha256);
   const root = levels.at(-1)[0].hash.toString("hex");
   const total = levels.at(-1)[0].total;
-  const metadata = { start, end_exclusive: end, source, root, total };
+  const metadata = { start, end_exclusive: end, source, count_source, root, total };
   const id = start + ":" + root;
   assert.deepEqual(ledger.transactions.at(-1).record, canonical({ id, ...metadata, counts, daily_evidence_sha256 }));
   assert.deepEqual(await view("get_snapshot", [id]), canonical(metadata));

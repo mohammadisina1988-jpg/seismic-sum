@@ -22,7 +22,7 @@ flowchart LR
 
 ## Snapshot consensus
 
-Each validator independently fetches the USGS FeatureCollection inside GenVM. It checks response completeness within the query limit, event type, event ID uniqueness, exact timestamp boundaries, and magnitude. Each day commits a sorted list of `(event_id, UTC_milliseconds)` pairs. An event at the final midnight belongs to the next window. Validators compare all daily counts and evidence digests, the window, and the resulting root exactly. An event replacement can change the root even when every day has the same count. [USGS FDSN API](https://earthquake.usgs.gov/fdsnws/event/1/) · [GenLayer equivalence](https://docs.genlayer.com/developers/intelligent-contracts/equivalence-principle)
+Each validator independently fetches the USGS FeatureCollection and the matching `/count` response inside GenVM. It reconciles the number of events, rejects results at the query limit, and checks event type, ID uniqueness, timestamp boundaries, and magnitude. Each day commits a sorted list of `(event_id, UTC_milliseconds)` pairs. An event at the final midnight belongs to the next window. Validators compare all daily counts and evidence digests, the window, and the resulting root exactly. An event replacement can change the root even when every day has the same count. [USGS FDSN API](https://earthquake.usgs.gov/fdsnws/event/1/) · [GenLayer equivalence](https://docs.genlayer.com/developers/intelligent-contracts/equivalence-principle)
 
 | Method | Behavior |
 | --- | --- |
